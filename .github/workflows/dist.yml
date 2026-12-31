@@ -2,9 +2,10 @@ name: dist
 
 on:
   push:
+    tags:
+      - "v*"
     branches:
-      - master
-      - develop
+      - "**"
     paths-ignore:
       - 'doc/**'
       - '!doc/CMakeLists.txt'
