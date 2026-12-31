@@ -106,8 +106,6 @@
         <File Id="README.TXT" Name="README.TXT" Source="..\doc\README.Phreeqc.TXT" />
         <File Id="RELEASE.TXT" Name="RELEASE.TXT" Source="..\doc\RELEASE.TXT" />
         <!-- project files -->
-        <File Id="phreeqc.sln" Name="phreeqc.sln" Source="..\phreeqcpp.2005.sln" />        
-        <File Id="phreeqc.vcproj" Name="phreeqc.vcproj" Source="..\phreeqc.vcproj" />
         <File Id="ZedGraph.vsprops" Name="ZedGraph.vsprops" Source="..\ZedGraph.vsprops" />
         <File Id="resource.h" Name="resource.h" Source="..\resource.h" />
         <File Id="phreeqc.rc" Name="phreeqc.rc" Source="..\phreeqc.rc" />
@@ -205,55 +203,55 @@
     <!-- examples\examples_pc -->
     <DirectoryRef Id="examples">
       <Component Id="examples_pc" Guid="D3AE1366-C441-413c-954D-C37A12EA180E">
-        <File Id="fil769FD0424D29D7326655D21B1E3EF1CD" Source="..\examples\examples_pc\ex1.out" />
-        <File Id="fil2987323360A0733784C7875CCAD7B14B" Source="..\examples\examples_pc\ex10.out" />
-        <File Id="fil9CC0A921C8F939B1CCF30AC6A8624652" Source="..\examples\examples_pc\ex10.sel" />
-        <File Id="fil3627748901B66D7ED1EF2F911088D9E8" Source="..\examples\examples_pc\ex11.out" />
-        <File Id="fil2B7835C54CF2F846F6929FD4601C2C07" Source="..\examples\examples_pc\ex11adv.sel" />
-        <File Id="fil0BF1F15AE180E5CFD11D4E672F2E79B3" Source="..\examples\examples_pc\ex11trn.sel" />
-        <File Id="filD699749C27E489A8A202F3B5A540A2C3" Source="..\examples\examples_pc\ex12.out" />
-        <File Id="fil37642D6A43B902DE2F2C19057205E219" Source="..\examples\examples_pc\ex12.sel" />
-        <File Id="fil6FA9D3D6856AB9A45E399BF0AD0C6E5D" Source="..\examples\examples_pc\ex12a.out" />
-        <File Id="fil0C83258504C6081FDCE6AB964508C118" Source="..\examples\examples_pc\ex12a.sel" />
-        <File Id="filD86E3C15B0E663279B2724A1E2D3066A" Source="..\examples\examples_pc\ex13a.out" />
-        <File Id="filB58EFE783A0164DE3B0C3B94C89CEB76" Source="..\examples\examples_pc\ex13a.sel" />
-        <File Id="fil6992798AEDB1D5D3701A8A0FF8097FE0" Source="..\examples\examples_pc\ex13b.out" />
-        <File Id="filFC3F2F459525D4EC9D041AA8671FB910" Source="..\examples\examples_pc\ex13b.sel" />
-        <File Id="fil9E91F44C3CD3F88D8A41980C016AC658" Source="..\examples\examples_pc\ex13c.out" />
-        <File Id="filEBEEE8204241419D8C2E52DAD2E733F0" Source="..\examples\examples_pc\ex13c.sel" />
-        <File Id="fil48E5DE547391C849C6B92E0903B17949" Source="..\examples\examples_pc\ex13ac.out" />
-        <File Id="filF3F76685B9F763416775B3748F1C57CD" Source="..\examples\examples_pc\ex14.out" />
-        <File Id="filE0FF587D847F810308231496482BC045" Source="..\examples\examples_pc\ex14.sel" />
-        <File Id="fil758A5C1E4424E124392CF2A9F96756F1" Source="..\examples\examples_pc\ex15.out" />
-        <File Id="fil97EB47DC4ADFC32960399047E29A1B9C" Source="..\examples\examples_pc\ex15.sel" />
-        <File Id="fil807F0E88313F4244AC3438C9642E8A66" Source="..\examples\examples_pc\ex15a.out" />
-        <File Id="filB9042E04DA7F4C59D20DF19866683EF8" Source="..\examples\examples_pc\ex15b.out" />
-        <File Id="fil077198E758D5307439133A3E291942AD" Source="..\examples\examples_pc\ex16.out" />
-        <File Id="filD8B9EA84A0396402F660F987F350E86B" Source="..\examples\examples_pc\ex17.out" />
-        <File Id="fil3993F9070B09ECB3073CFB7EBF8A7961" Source="..\examples\examples_pc\ex17b.out" />
-        <File Id="filD8FDD8F871B05AE27EA7A40BBB20CB48" Source="..\examples\examples_pc\ex18.out" />
-        <File Id="fil778B388EBE5271278DB541AF068CE5E9" Source="..\examples\examples_pc\ex19.out" />
-        <File Id="fil0A717BD88C7A95EBE81CE984EE6123AC" Source="..\examples\examples_pc\ex19b.out" />
-        <File Id="filDAE94EA49B489FA392AA0EC2FB0C5676" Source="..\examples\examples_pc\ex2.out" />
-        <File Id="filEAC8309D799E6EF85EC79EEB15D9FD9C" Source="..\examples\examples_pc\ex2.sel" />
-        <File Id="filCC98A380C359A11189FE451EBB2132FC" Source="..\examples\examples_pc\ex2b.out" />
-        <File Id="fil2092085535B9AB33C014983CD6AB4067" Source="..\examples\examples_pc\ex20a.out" />
-        <File Id="filEF3974543961D0B3D66A5C5013823325" Source="..\examples\examples_pc\ex20b.out" />
-        <File Id="filE1E824FE0409423D1960E7520E481DF9" Source="..\examples\examples_pc\ex21.out" />
-        <File Id="fil8AF737A3B00EAFEA6F4A875DEC6335AB" Source="..\examples\examples_pc\ex22.out" />
-        <File Id="filE3CEB24139E16CB92BCC80F5D81CB9A2" Source="..\examples\examples_pc\ex3.out" />
-        <File Id="fil2ECF5FDE468577AF0B22E7F3B1E785AE" Source="..\examples\examples_pc\ex4.out" />
-        <File Id="filC58BA2C5EB264C6049C58F19397EBA2D" Source="..\examples\examples_pc\ex5.out" />
-        <File Id="filF00BDD0791D5299893839F678FC38F04" Source="..\examples\examples_pc\ex5.sel" />
-        <File Id="filF8D3BEE228E14778FB0E3F86BABDB127" Source="..\examples\examples_pc\ex6.out" />
-        <File Id="fil37F98F3E7759A294CFA0574CDF9C9C00" Source="..\examples\examples_pc\ex6A-B.sel" />
-        <File Id="filA74EEF92781902419A7D0D21041670AA" Source="..\examples\examples_pc\ex6C.sel" />
-        <File Id="filAF1FACDFAA95D8C1F8038BE8C507C7CA" Source="..\examples\examples_pc\ex7.out" />
-        <File Id="filE20A1A7F627DA589C6D00DC8C06CC872" Source="..\examples\examples_pc\ex7.sel" />
-        <File Id="fil86C64137C307CEEAB255B4B0355CA045" Source="..\examples\examples_pc\ex8.out" />
-        <File Id="fil9DAC12280DC31A8D4CAABE2A1610C991" Source="..\examples\examples_pc\ex8.sel" />
-        <File Id="filCF8185CAD4488E4EB7EBC7F6B8A0FB13" Source="..\examples\examples_pc\ex9.out" />
-        <File Id="fil74D8A84C4181B834E1A19C614DB1BA6E" Source="..\examples\examples_pc\ex9.sel" />
+        <File Id="fil769FD0424D29D7326655D21B1E3EF1CD" Source="..\examples\ex1.out" />
+        <File Id="fil2987323360A0733784C7875CCAD7B14B" Source="..\examples\ex10.out" />
+        <File Id="fil9CC0A921C8F939B1CCF30AC6A8624652" Source="..\examples\ex10.sel" />
+        <File Id="fil3627748901B66D7ED1EF2F911088D9E8" Source="..\examples\ex11.out" />
+        <File Id="fil2B7835C54CF2F846F6929FD4601C2C07" Source="..\examples\ex11adv.sel" />
+        <File Id="fil0BF1F15AE180E5CFD11D4E672F2E79B3" Source="..\examples\ex11trn.sel" />
+        <File Id="filD699749C27E489A8A202F3B5A540A2C3" Source="..\examples\ex12.out" />
+        <File Id="fil37642D6A43B902DE2F2C19057205E219" Source="..\examples\ex12.sel" />
+        <File Id="fil6FA9D3D6856AB9A45E399BF0AD0C6E5D" Source="..\examples\ex12a.out" />
+        <File Id="fil0C83258504C6081FDCE6AB964508C118" Source="..\examples\ex12a.sel" />
+        <File Id="filD86E3C15B0E663279B2724A1E2D3066A" Source="..\examples\ex13a.out" />
+        <File Id="filB58EFE783A0164DE3B0C3B94C89CEB76" Source="..\examples\ex13a.sel" />
+        <File Id="fil6992798AEDB1D5D3701A8A0FF8097FE0" Source="..\examples\ex13b.out" />
+        <File Id="filFC3F2F459525D4EC9D041AA8671FB910" Source="..\examples\ex13b.sel" />
+        <File Id="fil9E91F44C3CD3F88D8A41980C016AC658" Source="..\examples\ex13c.out" />
+        <File Id="filEBEEE8204241419D8C2E52DAD2E733F0" Source="..\examples\ex13c.sel" />
+        <File Id="fil48E5DE547391C849C6B92E0903B17949" Source="..\examples\ex13ac.out" />
+        <File Id="filF3F76685B9F763416775B3748F1C57CD" Source="..\examples\ex14.out" />
+        <File Id="filE0FF587D847F810308231496482BC045" Source="..\examples\ex14.sel" />
+        <File Id="fil758A5C1E4424E124392CF2A9F96756F1" Source="..\examples\ex15.out" />
+        <File Id="fil97EB47DC4ADFC32960399047E29A1B9C" Source="..\examples\ex15.sel" />
+        <File Id="fil807F0E88313F4244AC3438C9642E8A66" Source="..\examples\ex15a.out" />
+        <File Id="filB9042E04DA7F4C59D20DF19866683EF8" Source="..\examples\ex15b.out" />
+        <File Id="fil077198E758D5307439133A3E291942AD" Source="..\examples\ex16.out" />
+        <File Id="filD8B9EA84A0396402F660F987F350E86B" Source="..\examples\ex17.out" />
+        <File Id="fil3993F9070B09ECB3073CFB7EBF8A7961" Source="..\examples\ex17b.out" />
+        <File Id="filD8FDD8F871B05AE27EA7A40BBB20CB48" Source="..\examples\ex18.out" />
+        <File Id="fil778B388EBE5271278DB541AF068CE5E9" Source="..\examples\ex19.out" />
+        <File Id="fil0A717BD88C7A95EBE81CE984EE6123AC" Source="..\examples\ex19b.out" />
+        <File Id="filDAE94EA49B489FA392AA0EC2FB0C5676" Source="..\examples\ex2.out" />
+        <File Id="filEAC8309D799E6EF85EC79EEB15D9FD9C" Source="..\examples\ex2.sel" />
+        <File Id="filCC98A380C359A11189FE451EBB2132FC" Source="..\examples\ex2b.out" />
+        <File Id="fil2092085535B9AB33C014983CD6AB4067" Source="..\examples\ex20a.out" />
+        <File Id="filEF3974543961D0B3D66A5C5013823325" Source="..\examples\ex20b.out" />
+        <File Id="filE1E824FE0409423D1960E7520E481DF9" Source="..\examples\ex21.out" />
+        <File Id="fil8AF737A3B00EAFEA6F4A875DEC6335AB" Source="..\examples\ex22.out" />
+        <File Id="filE3CEB24139E16CB92BCC80F5D81CB9A2" Source="..\examples\ex3.out" />
+        <File Id="fil2ECF5FDE468577AF0B22E7F3B1E785AE" Source="..\examples\ex4.out" />
+        <File Id="filC58BA2C5EB264C6049C58F19397EBA2D" Source="..\examples\ex5.out" />
+        <File Id="filF00BDD0791D5299893839F678FC38F04" Source="..\examples\ex5.sel" />
+        <File Id="filF8D3BEE228E14778FB0E3F86BABDB127" Source="..\examples\ex6.out" />
+        <File Id="fil37F98F3E7759A294CFA0574CDF9C9C00" Source="..\examples\ex6A-B.sel" />
+        <File Id="filA74EEF92781902419A7D0D21041670AA" Source="..\examples\ex6C.sel" />
+        <File Id="filAF1FACDFAA95D8C1F8038BE8C507C7CA" Source="..\examples\ex7.out" />
+        <File Id="filE20A1A7F627DA589C6D00DC8C06CC872" Source="..\examples\ex7.sel" />
+        <File Id="fil86C64137C307CEEAB255B4B0355CA045" Source="..\examples\ex8.out" />
+        <File Id="fil9DAC12280DC31A8D4CAABE2A1610C991" Source="..\examples\ex8.sel" />
+        <File Id="filCF8185CAD4488E4EB7EBC7F6B8A0FB13" Source="..\examples\ex9.out" />
+        <File Id="fil74D8A84C4181B834E1A19C614DB1BA6E" Source="..\examples\ex9.sel" />
       </Component>
     </DirectoryRef>
 
@@ -418,22 +416,6 @@
       </Component>
     </DirectoryRef>
 
-    <!-- test -->
-    <DirectoryRef Id="test">
-      <Component Id="test" Guid="F65BCF27-C9F9-49a2-A6BD-F63A887CB57C">
-        <File Id="fil60A83EC251E6CBC641F4AD35F35044F1" Source="..\win\check.bat" />
-        <File Id="fil44D3B1871068824B68134F030E6EAE44" Source="..\win\clean.bat" />
-        <File Id="fil770D262A99CA2FAFA4E59ED0A53B2D52" Source="..\win\test.bat" />
-      </Component>
-    </DirectoryRef>
-
-    <!-- phreeqc.bat -->
-    <DirectoryRef Id="bin">
-      <Component Id="phreeqc.bat" Guid="608BA86A-213C-47c0-8487-E128C7FAD8CB">
-        <File Id="phreeqc.bat" Name="phreeqc.bat" Source="..\win\phreeqc.bat" />
-      </Component>
-    </DirectoryRef>
-
     <!-- phreeqc.exe -->
     <DirectoryRef Id="Release">
       <Component Id="phreeqc.exe" Guid="*">
@@ -448,8 +430,7 @@
     <!-- clr phreeqc.exe -->
     <DirectoryRef Id="ClrRelease">
 <?if $(sys.BUILDARCH)=x64 ?>
-      <Merge Id="CRT" Language="1033" SourceFile="$(env.DEV_MERGE_DIR)\microsoft_vc80_crt_x86_x64.msm" DiskId="1" />
-      <Merge Id="CRT Policy" Language="1033" SourceFile="$(env.DEV_MERGE_DIR)\policy_8_0_Microsoft_VC80_CRT_x86_x64.msm" DiskId="1" />
+      <Merge Id="CRT" Language="1033" SourceFile="$(env.MergeDir)\$(env.CrtMsm)" DiskId="1" />
       <Component Id="CLR.phreeqc.exe" Guid="*">
         <File Id="CLR.phreeqc.exe" Name="phreeqc.exe" Source="..\x64\ClrRelease\phreeqc.exe" />
       </Component>
@@ -457,8 +438,7 @@
         <File Id="CLR.phreeqc.exe.config" Name="phreeqc.exe.config" Source="..\x64\ClrRelease\phreeqc.exe.config" />
       </Component>
 <?else?>
-      <Merge Id="CRT" Language="1033" SourceFile="$(env.DEV_MERGE_DIR)\microsoft_vc80_crt_x86.msm" DiskId="1" />
-      <Merge Id="CRT Policy" Language="1033" SourceFile="$(env.DEV_MERGE_DIR)\policy_8_0_Microsoft_VC80_CRT_x86.msm" DiskId="1" />
+      <Merge Id="CRT" Language="1033" SourceFile="$(env.MergeDir)\$(env.CrtMsm)" DiskId="1" />
       <Component Id="CLR.phreeqc.exe" Guid="*">
         <File Id="CLR.phreeqc.exe" Name="phreeqc.exe" Source="..\ClrRelease\phreeqc.exe" />
       </Component>
@@ -505,7 +485,6 @@
     <Feature Id="ProgramFiles" Title="Program Files" Description="This component contains the program executable, files required during execution, and minimal informal documentation." AllowAdvertise="system" Level="1" Display="expand">
       <ComponentRef Id="top.dir" />
       <ComponentRef Id="database" />
-      <ComponentRef Id="phreeqc.bat" />
       <ComponentRef Id="phreeqc.exe" />
       <ComponentRef Id="CLR.phreeqc.exe" />
       <ComponentRef Id="CLR.phreeqc.exe.config" />
@@ -518,7 +497,6 @@
       <Feature Id="Verification" Title="Verification Tests" Description="This component contains the standard data sets and batch files used in running the verification tests." AllowAdvertise="system" Level="1">
         <ComponentRef Id="examples" />
         <ComponentRef Id="examples_pc" />
-        <ComponentRef Id="test" />
       </Feature>
       <Feature Id="Source" Title="Source Code" Description="This component contains the program source code." AllowAdvertise="system" Level="1">
         <ComponentRef Id="src" />
@@ -528,7 +506,6 @@
       <Feature Id="LocalMachine" Display="hidden" Level="0">
         <Condition Level="1">ALLUSERS=1</Condition>
         <MergeRef Id="CRT" />
-        <MergeRef Id="CRT Policy" />
       </Feature>
     </Feature>
 

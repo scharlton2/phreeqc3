@@ -2,19 +2,23 @@ name: dist
 
 on:
   push:
-    # branches: 
-    #   - master
-    #   - develop
-    paths-ignore:
-      - 'doc/**'
-      - 'Version3/**'
-      - 'README.md'
-  pull_request:
-    branches: 
+    branches:
       - master
       - develop
     paths-ignore:
       - 'doc/**'
+      - '!doc/CMakeLists.txt'
+      - '!doc/Makefile.am'
+      - 'Version3/**'
+      - 'README.md'
+  pull_request:
+    branches:
+      - master
+      - develop
+    paths-ignore:
+      - 'doc/**'
+      - '!doc/CMakeLists.txt'
+      - '!doc/Makefile.am'
       - 'Version3/**'
       - 'README.md'
   schedule:
@@ -34,11 +38,16 @@ on:
       ver:
         description: 'VER: Leave blank to use MAJOR.MINOR.(PATCH+1) (from https://github.com/usgs-coupled/phreeqc-version/blob/main/phreeqc-version.txt)'
         required: false
-        default: ''  
+        default: ''
+
+concurrency:
+  group: dist-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 jobs:
 
   log-the-inputs:
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - run: |
@@ -68,26 +77,51 @@ jobs:
       - name: Setup vars
         id: vars
         run: |
+          set -euo pipefail
+
+          download() {
+            curl --fail --silent --show-error --location --retry 3 --retry-delay 2 \
+              --output "$2" "$1"
+          }
+
+          write_output() {
+            local key="$1"
+            local value="$2"
+            if [[ "${value}" == *$'\n'* ]]; then
+              echo "Refusing multiline ${key} output" >&2
+              exit 1
+            fi
+            echo "${key}=${value}" >> "${GITHUB_OUTPUT}"
+          }
+
           if [ -z "${VER}" ]; then
-            echo VER="$(curl -sS https://raw.githubusercontent.com/usgs-coupled/phreeqc-version/main/next_ver.sh | sh)" >> "${GITHUB_OUTPUT}"
-          else
-            echo VER="${VER}"                                                                                           >> "${GITHUB_OUTPUT}"
+            download "https://raw.githubusercontent.com/usgs-coupled/phreeqc-version/main/next_ver.sh" "${RUNNER_TEMP}/next_ver.sh"
+            VER="$(sh "${RUNNER_TEMP}/next_ver.sh")"
           fi
-          
+          if ! [[ "${VER}" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "Invalid VER: ${VER}" >&2
+            exit 1
+          fi
+          write_output VER "${VER}"
+
           if [ -z "${REL}" ]; then
-            echo REL="$(curl -sS https://raw.githubusercontent.com/usgs-coupled/phreeqc-version/main/rel.py | python3)" >> "${GITHUB_OUTPUT}"
-          else
-            echo REL="${REL}"                                                                                           >> "${GITHUB_OUTPUT}"
+            download "https://raw.githubusercontent.com/usgs-coupled/phreeqc-version/main/rel.py" "${RUNNER_TEMP}/rel.py"
+            REL="$(python3 "${RUNNER_TEMP}/rel.py")"
           fi
-          
+          if ! [[ "${REL}" =~ ^[0-9]+$ ]]; then
+            echo "Invalid REL: ${REL}" >&2
+            exit 1
+          fi
+          write_output REL "${REL}"
+
           if [ -z "${DATE}" ]; then
-            echo DATE="$(TZ='America/Denver' date '+%x')"                                                               >> "${GITHUB_OUTPUT}"
-            echo DATE_RFC_3339="$(TZ='America/Denver' date --rfc-3339=date)"                                            >> "${GITHUB_OUTPUT}"
-            echo DATE_FULL="$(TZ='America/Denver' date)"                                                                >> "${GITHUB_OUTPUT}"
+            write_output DATE "$(TZ='America/Denver' date '+%x')"
+            write_output DATE_RFC_3339 "$(TZ='America/Denver' date --rfc-3339=date)"
+            write_output DATE_FULL "$(TZ='America/Denver' date)"
           else
-            echo DATE="${DATE}"                                                                                         >> "${GITHUB_OUTPUT}"
-            echo DATE_RFC_3339="$(TZ='America/Denver' date --rfc-3339=date --date=${DATE})"                             >> "${GITHUB_OUTPUT}"
-            echo DATE_FULL="$(TZ='America/Denver' date --date=${DATE})"                                                 >> "${GITHUB_OUTPUT}"
+            write_output DATE "${DATE}"
+            write_output DATE_RFC_3339 "$(TZ='America/Denver' date --rfc-3339=date --date="${DATE}")"
+            write_output DATE_FULL "$(TZ='America/Denver' date --date="${DATE}")"
           fi
 
   results:
@@ -96,15 +130,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: results
+        env:
+          VER: ${{ needs.init.outputs.VER }}
+          REL: ${{ needs.init.outputs.REL }}
+          DATE: ${{ needs.init.outputs.DATE }}
+          DATE_RFC_3339: ${{ needs.init.outputs.DATE_RFC_3339 }}
+          DATE_FULL: ${{ needs.init.outputs.DATE_FULL }}
         run: |
-          echo VER="${{ needs.init.outputs.VER }}"
-          echo REL="${{ needs.init.outputs.REL }}"
-          echo DATE="${{ needs.init.outputs.DATE }}"
-          echo DATE_RFC_3339="${{ needs.init.outputs.DATE_RFC_3339 }}"
-          echo DATE_FULL="${{ needs.init.outputs.DATE_FULL }}"
-          echo TARBALL="phreeqc-${{ needs.init.outputs.VER }}-${{ needs.init.outputs.REL }}.tar.gz"
+          echo "VER=${VER}"
+          echo "REL=${REL}"
+          echo "DATE=${DATE}"
+          echo "DATE_RFC_3339=${DATE_RFC_3339}"
+          echo "DATE_FULL=${DATE_FULL}"
+          echo "TARBALL=phreeqc-${VER}-${REL}.tar.gz"
 
   build-chm:
+    if: github.event.pull_request.draft == false
     runs-on: windows-latest
     steps:
 
@@ -136,8 +177,37 @@ jobs:
     - name: install htmlhelp
       if: steps.cache-htmlhelp.outputs.cache-hit != 'true'
       timeout-minutes: 5
+      shell: powershell
       run: |
-        curl -L -O --max-time 120 http://web.archive.org/web/20160201063255/http://download.microsoft.com/download/0/A/9/0A939EF6-E31C-430F-A3DF-DFAE7960D564/htmlhelp.exe
+        $ErrorActionPreference = "Stop"
+        $urls = @(
+          "https://github.com/EWSoftware/SHFB/raw/master/ThirdPartyTools/htmlhelp.exe",
+          "https://web.archive.org/web/20200918004813id_/https://download.microsoft.com/download/0/A/9/0A939EF6-E31C-430F-A3DF-DFAE7960D564/htmlhelp.exe",
+          "https://web.archive.org/web/20160201063255id_/http://download.microsoft.com/download/0/A/9/0A939EF6-E31C-430F-A3DF-DFAE7960D564/htmlhelp.exe"
+        )
+        $downloaded = $false
+        foreach ($url in $urls) {
+          Write-Output "Downloading HTML Help Workshop from $url"
+          curl.exe -L --fail --retry 3 --retry-delay 2 --max-time 120 -o htmlhelp.exe $url
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path .\htmlhelp.exe)) {
+            Write-Output "Download failed from $url"
+            continue
+          }
+          $size = (Get-Item .\htmlhelp.exe).Length
+          $sig = Get-AuthenticodeSignature .\htmlhelp.exe
+          if ($size -lt 3000000 -or $sig.Status -ne "Valid" -or $sig.SignerCertificate.Subject -notmatch "Microsoft Corporation") {
+            Write-Output "Rejected $url (size=$size, signature=$($sig.Status))"
+            Remove-Item .\htmlhelp.exe -Force
+            continue
+          }
+          Write-Output "Accepted htmlhelp.exe ($size bytes, signed by Microsoft)"
+          $downloaded = $true
+          break
+        }
+        if (-not $downloaded) {
+          throw "Unable to download a signed Microsoft htmlhelp.exe"
+        }
+
         cmd /c start /wait .\htmlhelp.exe /q /c /t:$(Get-Location)\tmp
         $file = "$(Get-Location)\tmp\htmlhelp.inf"
         (Get-Content $file) | Foreach-Object { $_ `
@@ -150,6 +220,9 @@ jobs:
         cmd /c start /wait .\tmp\setup.exe
         Remove-Item -Recurse -Force .\tmp
         Remove-Item -Recurse -Force .\htmlhelp.exe
+        if (-not (Test-Path "C:\Program Files (x86)\HTML Help Workshop\hhc.exe")) {
+          throw "HTML Help Workshop did not install hhc.exe"
+        }
 
     - name: add htmlhelp to path
       run: Write-Output 'C:\Program Files (x86)\HTML Help Workshop' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
@@ -177,7 +250,6 @@ jobs:
         path: ${{github.workspace}}/HTMLversion/phreeqc3.chm
 
   distcheck:
-    # if: ${{ false }}
     name: make distcheck
     needs: [init, build-chm]
     runs-on: ubuntu-latest
@@ -198,17 +270,21 @@ jobs:
       run: sudo apt-get -y install dos2unix
 
     - name: versioning
-      run: ./jenkins-phreeqc-dist.sh -v ${{ needs.init.outputs.VER }} -r ${{ needs.init.outputs.REL }} -d ${{ needs.init.outputs.DATE }}
+      env:
+        VER: ${{ needs.init.outputs.VER }}
+        REL: ${{ needs.init.outputs.REL }}
+        DATE: ${{ needs.init.outputs.DATE }}
+      run: ./jenkins-phreeqc-dist.sh -v "${VER}" -r "${REL}" -d "${DATE}"
 
     - name: bootstrap
       run: ./bootstrap
 
     - name: mkdir
-      run: mkdir ${{github.workspace}}/_build
+      run: mkdir "${GITHUB_WORKSPACE}/_build"
 
     - name: configure
       working-directory: ${{github.workspace}}/_build
-      run: ../configure --prefix=$(pwd)/INSTALL
+      run: ../configure --prefix="$(pwd)/INSTALL"
 
     - name: make distcheck
       working-directory: ${{github.workspace}}/_build
@@ -243,32 +319,59 @@ jobs:
 
     - uses: geekyeggo/delete-artifact@v6
       with:
-        name: |
-          chm
-          HTML
+        name: HTML
+
+  msi:
+    name: build x64 msi
+    if: github.event.pull_request.draft == false
+    needs: [init, build-chm]
+    runs-on: windows-latest
+    steps:
+    - name: '🧰 Checkout'
+      uses: actions/checkout@v7
+
+    - uses: actions/download-artifact@v8
+      with:
+        name: chm
+        path: ${{github.workspace}}/HTMLversion
+
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v2
+
+    - name: Build x64 MSI
+      shell: powershell
+      env:
+        NAME: phreeqc
+        VER: ${{ needs.init.outputs.VER }}
+        REL: ${{ needs.init.outputs.REL }}
+        DATE: ${{ needs.init.outputs.DATE }}
+      run: .\jenkins-dist-build.ps1
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: phreeqc-msi
+        path: phreeqc-*-x64.msi
+        if-no-files-found: error
 
   cmake:
-    # if: ${{ false }}
     name: ${{ matrix.os }} type=${{ matrix.BUILD_TYPE }}
     needs: [init, distcheck]
     strategy:
       fail-fast: false
       matrix:
-        # os: [macos-13, ubuntu-20.04, ubuntu-22.04, ubuntu-24.04, windows-2019, windows-2022]
         os: [macos-latest, ubuntu-latest, windows-latest]
-        # BUILD_TYPE: [Debug, Release]
         BUILD_TYPE: [Release]
 
     runs-on: ${{ matrix.os }}
 
     env:
       VER_STRING: ${{ needs.init.outputs.VER }}-${{ needs.init.outputs.REL }}
+      BUILD_TYPE: ${{ matrix.BUILD_TYPE }}
 
     steps:
 
     - uses: actions/download-artifact@v8
       with:
-        # name: tarball
         name: phreeqc-artifacts
 
     - name: Set up Visual Studio shell (Windows)
@@ -278,62 +381,13 @@ jobs:
         arch: x64
 
     - name: Extract tarball
-      run: tar xvzf phreeqc-${{ env.VER_STRING }}.tar.gz
+      shell: bash
+      run: tar xvzf "phreeqc-${VER_STRING}.tar.gz"
 
     - name: Configure with CMake
-      run: cmake -L -G Ninja -B build -S phreeqc-${{ env.VER_STRING }} -DCMAKE_BUILD_TYPE=${{ matrix.BUILD_TYPE }}
+      shell: bash
+      run: cmake -L -G Ninja -B build -S "phreeqc-${VER_STRING}" -DCMAKE_BUILD_TYPE="${BUILD_TYPE}"
 
     - name: Build with CMake
-      run: cmake --build ${{ github.workspace }}/build --config ${{ matrix.BUILD_TYPE }}
-
-    # - name: Test with CMake
-    #   working-directory: ${{ github.workspace }}/build
-    #   run: ctest -C ${{ env.BUILD_TYPE }} --output-on-failure
-
-    # - name: Install (Non-Windows)
-    #   if: runner.os != 'Windows'
-    #   run: sudo cmake --install build
-
-    # - name: Install (Windows)
-    #   if: runner.os == 'Windows'
-    #   run: cmake --install build
-
-    # - name: Run ldconfig (Linux)
-    #   if: ${{ runner.os == 'Linux' && matrix.build_shared_libs == 'ON' }}
-    #   run: sudo ldconfig
-
-    # - name: Cleanup (Non-Windows)
-    #   if: runner.os != 'Windows'
-    #   run: sudo rm -rf *
-
-    # - name: Cleanup (Windows)
-    #   if: runner.os == 'Windows'
-    #   run: Remove-Item -Recurse -Force *
-
-    # - uses: actions/checkout@v7
-
-    # - name: Test install (configure) (Non-Windows)
-    #   if: ${{ matrix.phreeqcrm_with_yaml_cpp != 'ON' }}
-    #   working-directory: ${{ github.workspace }}/Tests
-    #   run: cmake -L -G Ninja -B build -S . -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} -D_PHREEQCRM_TEST_INSTALL:BOOL=ON -DPHREEQCRM_FORTRAN_TESTING:BOOL=ON
-
-    # - name: Test install (configure) (using vcpkg toolchain)
-    #   if: ${{ matrix.phreeqcrm_with_yaml_cpp == 'ON' }}
-    #   working-directory: ${{ github.workspace }}/Tests
-    #   run: cmake -L -G Ninja --toolchain ${{ env.VCPKG_INSTALLATION_ROOT }}/scripts/buildsystems/vcpkg.cmake -B build -S . -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} -D_PHREEQCRM_TEST_INSTALL:BOOL=ON -DPHREEQCRM_FORTRAN_TESTING:BOOL=ON
-
-    # - name: Test install (build)
-    #   working-directory: ${{ github.workspace }}/Tests
-    #   run: cmake --build build --config ${{ env.BUILD_TYPE }}
-
-    # - name: Test install (ctest) (Non-Windows)
-    #   if: runner.os != 'Windows'
-    #   working-directory: ${{ github.workspace }}/Tests/build
-    #   run: ctest -C ${{ env.BUILD_TYPE }} --output-on-failure
-
-    # - name: Test install (ctest) (Windows)
-    #   if: runner.os == 'Windows'
-    #   working-directory: ${{ github.workspace }}/Tests/build
-    #   run: |
-    #     $env:PATH="${{ env.VCPKG_INSTALLATION_ROOT }}\packages\yaml-cpp_x64-windows\bin;C:\Program Files (x86)\PhreeqcRM\bin;$env:PATH"
-    #     ctest -C ${{ env.BUILD_TYPE }} --output-on-failure
+      shell: bash
+      run: cmake --build "${GITHUB_WORKSPACE}/build" --config "${BUILD_TYPE}"
